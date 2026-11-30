@@ -37,6 +37,7 @@ from remora_fin.services import (
 
 logger = logging.getLogger(__name__)
 console = Console()
+DEFAULT_REPORTS_DIR = "reports"
 
 
 @aws_command
@@ -203,7 +204,7 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
             filename = (
                 f"remora_report_{args.type}{svc_tag}_{metadata.account_id or 'unknown'}_{session.region}.{output_ext}"
             )
-            output_path = Path.cwd() / "docs" / filename
+            output_path = Path.cwd() / DEFAULT_REPORTS_DIR / filename
         else:
             output_path = Path(args.output)
 
@@ -304,7 +305,7 @@ def add_report_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
         "-o",
         type=str,
         default=None,
-        help="Output file path",
+        help="Output file path (defaults to an auto-generated file under reports/)",
     )
     parser.add_argument(
         "--include-charts",

@@ -122,6 +122,10 @@ remora-fin report --type full --days 30 --format pdf --output remora-report.pdf
 
 `--type` aceita `breakdown`, `trend`, `account` e `full`; `--format` aceita `pdf`, `excel`, `csv`, `markdown` e `json`; `--days`, `--start`, `--end`, `--metric`, `--group-by`, `--service`, `--output`, `--include-charts` e `--chart-labels` controlam período, agrupamento, filtragem e composição.
 
+Quando `--output` não é informado, o arquivo recebe um nome automático e é salvo em `reports/`. O diretório é ignorado pelo Git porque os relatórios podem conter IDs de conta, ARNs e dados de faturamento.
+
+Para iniciar a documentação em `http://127.0.0.1:8000/` e abrir o navegador, execute `uv run invoke docs`. Para gerar apenas o site estático, use `uv run invoke docs --no-serve`.
+
 ### `anomalies`
 
 ```bash
