@@ -73,9 +73,7 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
     athena_cost_service = None
     if args.source == "athena":
         if not (args.athena_database and args.athena_table and args.athena_output_location):
-            raise ValueError(
-                "Athena source requires --athena-database, --athena-table, and --athena-output-location."
-            )
+            raise ValueError("Athena source requires --athena-database, --athena-table, and --athena-output-location.")
         athena_cost_service = AthenaCostService(
             session,
             database=args.athena_database,
@@ -251,7 +249,9 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
         # Output path
         output_ext = "xlsx" if fmt == ReportFormat.EXCEL else fmt.value
         svc_tag = f"_{'_'.join([s.lower() for s in args.service])}" if args.service else ""
-        filename = f"remora_report_{args.type}{svc_tag}_{metadata.account_id or 'unknown'}_{session.region}.{output_ext}"
+        filename = (
+            f"remora_report_{args.type}{svc_tag}_{metadata.account_id or 'unknown'}_{session.region}.{output_ext}"
+        )
         output_path = resolve_output_path(args.output, filename=filename)
 
         config = ReportConfig(

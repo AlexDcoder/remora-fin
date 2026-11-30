@@ -110,9 +110,7 @@ assert result.prediction_count == 2
 Como os modelos são congelados, use `model_copy(update=...)` para representar uma nova versão:
 
 ```python
-filtered = result.model_copy(
-    update={"predictions": result.predictions[:1]}
-)
+filtered = result.model_copy(update={"predictions": result.predictions[:1]})
 ```
 
 Isso evita que cache, UI e relatório observem mutações inesperadas no mesmo objeto. Veja a [referência de schemas](../referencia/remora_fin/schemas/index.md).

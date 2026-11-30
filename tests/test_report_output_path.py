@@ -2,10 +2,12 @@
 
 from pathlib import Path
 
+from pytest import MonkeyPatch
+
 from remora_fin.commands.report import resolve_output_path
 
 
-def test_dot_output_uses_current_directory(monkeypatch, tmp_path: Path) -> None:
+def test_dot_output_uses_current_directory(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
 
     result = resolve_output_path(".", filename="costs.csv")

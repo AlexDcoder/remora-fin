@@ -175,7 +175,11 @@ def _field_default(value: ast.expr | None) -> str:
 
 def _class_parameters(node: ast.ClassDef) -> list[Parameter]:
     init = next(
-        (item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "__init__"),
+        (
+            item
+            for item in node.body
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "__init__"
+        ),
         None,
     )
     if init is not None:
@@ -253,7 +257,7 @@ def _write_object_page(
         stream.write(f"---\ntitle: {node.name}\n---\n\n# {node.name}\n\n")
         stream.write(f"`{identifier}`\n\n")
         stream.write(f"{_summary(ast.get_docstring(node), fallback)}\n\n")
-        stream.write("<div class=\"api-signature\">\n\n```python\n")
+        stream.write('<div class="api-signature">\n\n```python\n')
         stream.write(f"{signature}\n")
         stream.write("```\n\n</div>\n")
         _write_parameter_table(stream, parameters)
@@ -348,4 +352,3 @@ def generate() -> None:
 
 
 generate()
-

@@ -1076,15 +1076,16 @@ class FastTableFormatter(ReportFormatter):
                 )
 
         if data.cost_trend:
-            for point in data.cost_trend.points:
-                add("cost_trend", "cost", str(point.date), point.cost)
+            for trend_point in data.cost_trend.points:
+                add("cost_trend", "cost", str(trend_point.date), trend_point.cost)
 
         if data.anomalies:
             for anomaly in data.anomalies.anomalies:
+                top_cause = anomaly.top_root_cause()
                 add(
                     "anomalies",
                     anomaly.severity.value,
-                    anomaly.top_root_cause or anomaly.id,
+                    top_cause or anomaly.id,
                     anomaly.impact.total_impact,
                     {
                         "actual_spend": str(anomaly.impact.total_actual_spend),
@@ -1094,8 +1095,8 @@ class FastTableFormatter(ReportFormatter):
                 )
 
         if data.forecast:
-            for point in data.forecast.predictions:
-                add("forecast", "predicted_cost", str(point.date), point.predicted_cost)
+            for forecast_point in data.forecast.predictions:
+                add("forecast", "predicted_cost", str(forecast_point.date), forecast_point.predicted_cost)
 
         for service, count in (data.infrastructure_summary or {}).items():
             add("infrastructure", "resource_count", service, count)
@@ -1106,17 +1107,21 @@ class FastTableFormatter(ReportFormatter):
         for category, value in (data.unit_economics or {}).items():
             add("unit_economics", category, value=value)
 
-        for item, value in (data.pricing_summary or {}).items():
-            add("pricing", "rate", item, value)
+        for price_item, price_value in (data.pricing_summary or {}).items():
+            add("pricing", "rate", price_item, price_value)
 
         if data.recommendations:
-            for item in data.recommendations.recommendations:
+            for recommendation in data.recommendations.recommendations:
                 add(
                     "recommendations",
-                    item.severity.value,
-                    item.resource_id,
-                    item.estimated_monthly_savings or 0,
-                    {"service": item.service, "title": item.title, "suggested_action": item.suggested_action},
+                    recommendation.severity.value,
+                    recommendation.resource_id,
+                    recommendation.estimated_monthly_savings or 0,
+                    {
+                        "service": recommendation.service,
+                        "title": recommendation.title,
+                        "suggested_action": recommendation.suggested_action,
+                    },
                 )
 
         return rows

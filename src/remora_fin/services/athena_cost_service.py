@@ -131,11 +131,13 @@ class AthenaCostService:
             max_daily_cost=max(daily),
             min_daily_cost=min(daily),
             top_service=groups[0].key if groups else "None",
-            top_account=max(by_account, key=by_account.get) if by_account else None,
+            top_account=max(by_account, key=lambda account: by_account[account]) if by_account else None,
             num_services=len(by_service),
             num_accounts=len(by_account),
         )
-        return CostBreakdown(period=DateRange(start=start, end=end), granularity="DAILY", entries=entries, groups=groups, summary=summary)
+        return CostBreakdown(
+            period=DateRange(start=start, end=end), granularity="DAILY", entries=entries, groups=groups, summary=summary
+        )
 
     async def get_daily_trend_async(self, start: date, end: date, accounts: list[str] | None = None) -> CostTrend:
         breakdown = await self.get_cost_breakdown_async(start, end, accounts)

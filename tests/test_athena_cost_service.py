@@ -9,9 +9,7 @@ from remora_fin.services.athena_cost_service import AthenaCostService
 
 
 def test_athena_query_groups_costs_by_service_and_linked_account() -> None:
-    service = AthenaCostService(
-        MagicMock(), database="cur_db", table="cur_table", output_location="s3://results/"
-    )
+    service = AthenaCostService(MagicMock(), database="cur_db", table="cur_table", output_location="s3://results/")
 
     query = service.build_query(date(2026, 1, 1), date(2026, 2, 1), ["111122223333", "444455556666"])
 

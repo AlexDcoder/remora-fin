@@ -136,13 +136,9 @@ SERVICE_NAME_MAP = {
     "Config": "Config",
     "AWS IAM": "IAM",
     "IAM": "IAM",
-    "Amazon API Gateway": "API Gateway",
-    "AWS API Gateway": "API Gateway",
     "Amazon Elastic File System": "EFS",
     "AWS EFS": "EFS",
-    "Elastic Load Balancing": "ELB",
     "AWS Step Functions": "Step Functions",
-    "AWS Route 53": "Route 53",
 }
 
 

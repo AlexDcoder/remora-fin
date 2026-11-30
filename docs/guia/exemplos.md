@@ -102,9 +102,7 @@ from remora_fin.services import AWSSession, RecommendationService
 
 
 async def main() -> None:
-    service = RecommendationService(
-        session=AWSSession(profile="finops-readonly", region="sa-east-1")
-    )
+    service = RecommendationService(session=AWSSession(profile="finops-readonly", region="sa-east-1"))
     summary = await service.get_recommendations(
         days=14,
         services=["ec2", "rds"],

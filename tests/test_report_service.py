@@ -166,7 +166,9 @@ def test_generate_full_report_as_csv(
 ) -> None:
     data = FullReport(cost_breakdown=mock_cost_breakdown, infrastructure_summary={"EC2": 3})
 
-    report = report_service.generate_report(data, config=ReportConfig(format=ReportFormat.CSV), metadata=report_metadata)
+    report = report_service.generate_report(
+        data, config=ReportConfig(format=ReportFormat.CSV), metadata=report_metadata
+    )
 
     assert isinstance(report, str)
     assert "section,metric,dimension,value,details" in report

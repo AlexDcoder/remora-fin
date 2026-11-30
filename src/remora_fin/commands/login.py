@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Iterator
+from typing import Any
 
 import boto3
 import rich_argparse
@@ -63,9 +64,11 @@ def _keys() -> Iterator[str]:
         import tty
 
         fd = sys.stdin.fileno()
-        previous = termios.tcgetattr(fd)
+        terminal: Any = termios
+        tty_module: Any = tty
+        previous = terminal.tcgetattr(fd)
         try:
-            tty.setcbreak(fd)
+            tty_module.setcbreak(fd)
             while True:
                 key = sys.stdin.read(1)
                 if key == "\x1b":
@@ -74,7 +77,7 @@ def _keys() -> Iterator[str]:
                 else:
                     yield {"\r": "enter", "\n": "enter", "\x7f": "backspace"}.get(key, key)
         finally:
-            termios.tcsetattr(fd, termios.TCSADRAIN, previous)
+            terminal.tcsetattr(fd, terminal.TCSADRAIN, previous)
 
 
 def interactive_select(label: str, choices: list[str], default: str | None = None) -> str:
@@ -101,7 +104,11 @@ def interactive_select(label: str, choices: list[str], default: str | None = Non
         start = max(0, min(selected - 4, len(filtered) - 9))
         for index, region in enumerate(filtered[start : start + 9], start):
             active = index == selected
-            table.add_row(">" if active else " ", f"[bold #00f3ff]{region}[/]" if active else region, "Enter to select" if active else "")
+            table.add_row(
+                ">" if active else " ",
+                f"[bold #00f3ff]{region}[/]" if active else region,
+                "Enter to select" if active else "",
+            )
         return table
 
     console.print(f"\n [bold #4b86b4]»[/] [#e6f4f8]{label}[/]  [dim](↑/↓ navigate · type to filter · Enter select)[/]")
@@ -156,7 +163,9 @@ def login(args: argparse.Namespace) -> None:
     else:
         current_region = config_service.get_default_region()
         region = interactive_select(
-            "Choose Target AWS Region", get_available_regions(), current_region or os.getenv("AWS_DEFAULT_REGION", "us-east-1")
+            "Choose Target AWS Region",
+            get_available_regions(),
+            current_region or os.getenv("AWS_DEFAULT_REGION", "us-east-1"),
         )
 
     console.print("\n [bold #4b86b4]»[/] [#e6f4f8]Step 3: Validating Access...[/]")

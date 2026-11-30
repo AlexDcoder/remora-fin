@@ -56,4 +56,3 @@ def docs(context: Context, serve: bool = True, strict: bool = True, open_browser
         index_uri = (Path.cwd() / "site" / "index.html").resolve().as_uri()
         print(f"Opening documentation at {index_uri}")
         webbrowser.open_new_tab(index_uri)
-
