@@ -22,9 +22,13 @@ import rich_argparse
 
 from remora_fin.commands import (
     add_anomalies_parser,
+    add_alerts_parser,
+    add_allocation_parser,
+    add_budget_parser,
     add_cache_parser,
     add_dashboard_parser,
     add_forecast_parser,
+    add_history_parser,
     add_login_parser,
     add_profile_parser,
     add_recommendations_parser,
@@ -46,7 +50,7 @@ def setup_logging(level: int = logging.INFO) -> None:
 
 
 ASCII_ART = r"""
- [bold #00f3ff]
+ [bold #35d6e8]
     ____                                        _______     
    / __ \___  ____ ___  ____  _________ _      / ____(_)___ 
   / /_/ / _ \/ __ `__ \/ __ \/ ___/ __ `/_____/ /_  / / __ \
@@ -54,8 +58,8 @@ ASCII_ART = r"""
 /_/ |_|\___/_/ /_/ /_/\____/_/   \__,_/     /_/   /_/_/ /_/ 
                                                                 
  [/]
- [bold #4b86b4]>> DEPTH STATUS: OPTIMAL[/]
- [bold #4b86b4]>> BIOLUMINESCENT STREAM: ACTIVE[/]
+ [bold #8fc7d3]>> DEPTH STATUS: OPTIMAL[/]
+ [bold #8fc7d3]>> BIOLUMINESCENT STREAM: ACTIVE[/]
 """
 
 
@@ -76,8 +80,8 @@ def execute_cli() -> None:
             f"""
             {ASCII_ART}
 
-    [italic #00f3ff]Remora-Fin[/] — [bold #39ff14]Deep Sea FinOps Intelligence[/]
-    [dim #4b86b4]Autonomous AWS Cost Navigation & Governance[/]
+    [italic #35d6e8]Remora-Fin[/] — [bold #43d17a]Deep Sea FinOps Intelligence[/]
+    [dim #7f95a6]Autonomous AWS Cost Navigation & Governance[/]
             """
         ),
         formatter_class=rich_argparse.RawDescriptionRichHelpFormatter,
@@ -94,13 +98,17 @@ def execute_cli() -> None:
         "-v",
         "--version",
         action="version",
-        version=f"[bold #00f3ff]remora-fin[/] [bold #39ff14]v{pkg_version}[/] [dim #4b86b4][DEEP-BLUE-RELEASE][/]",
+        version=f"[bold #35d6e8]remora-fin[/] [bold #43d17a]v{pkg_version}[/] [dim #7f95a6][DEEP-BLUE-RELEASE][/]",
     )
 
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # Register all command parsers
     add_report_parser(subparsers)
+    add_budget_parser(subparsers)
+    add_history_parser(subparsers)
+    add_alerts_parser(subparsers)
+    add_allocation_parser(subparsers)
     add_cache_parser(subparsers)
     add_anomalies_parser(subparsers)
     add_forecast_parser(subparsers)
@@ -121,10 +129,10 @@ def execute_cli() -> None:
 
     config_service = ConfigService()
     if args.command != "login" and not config_service.is_configured():
-        rprint("\n[bold #ff4500]INITIAL SETUP REQUIRED[/]")
+        rprint("\n[bold #ff6b6b]INITIAL SETUP REQUIRED[/]")
         rprint("[#e6f4f8]To ensure consistent session management and caching, you must initialize Remora-Fin first.[/]")
-        rprint("\n[bold #00f3ff]Please run:[/]")
-        rprint("  [bold #39ff14]remora-fin login[/]\n")
+        rprint("\n[bold #35d6e8]Please run:[/]")
+        rprint("  [bold #43d17a]remora-fin login[/]\n")
         sys.exit(1)
 
     # Execute the command
@@ -137,13 +145,13 @@ def execute_cli() -> None:
         except KeyboardInterrupt:
             from rich import print as rprint
 
-            rprint("\n[bold #ffff00]Session Aborted.[/]")
+            rprint("\n[bold #f6b84a]Session Aborted.[/]")
             sys.exit(130)
         except Exception as e:
             from rich import print as rprint
 
             logger.exception("Command failed")
-            rprint(f"[bold #ff4500]CRITICAL ERROR:[/] {e}")
+            rprint(f"[bold #ff6b6b]CRITICAL ERROR:[/] {e}")
             sys.exit(1)
     else:
         parser.print_help()

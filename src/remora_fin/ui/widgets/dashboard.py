@@ -35,6 +35,12 @@ class DashboardWidget(Container):
         "SQS",
         "ECS",
         "EKS",
+        "VPC",
+        "API Gateway",
+        "EFS",
+        "ELB",
+        "Route 53",
+        "Step Functions",
     ]
 
     def __init__(
@@ -117,11 +123,11 @@ class DashboardWidget(Container):
 
     def log_event(self, level: str, message: str) -> None:
         """Append a compact, colored operational event to the dashboard."""
-        colors = {"INFO": "#9296f5", "OKAY": "#00e676", "WARN": "#ffb300", "ERR": "#ff5252"}
+        colors = {"INFO": "#a78bfa", "OKAY": "#43d17a", "WARN": "#f6b84a", "ERR": "#ff6b6b"}
         line = Text()
-        line.append(datetime.now().strftime("%H:%M:%S"), style="#6e7681")
-        line.append(f"  [{level}]", style=f"bold {colors.get(level, '#a0a8b6')}")
-        line.append(f"  {message}", style="#a0a8b6")
+        line.append(datetime.now().strftime("%H:%M:%S"), style="#7f95a6")
+        line.append(f"  [{level}]", style=f"bold {colors.get(level, '#e6f4f8')}")
+        line.append(f"  {message}", style="#e6f4f8")
         self.query_one("#activity-log", RichLog).write(line)
 
     def update_kpis(

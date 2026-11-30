@@ -10,6 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validat
 
 
 class AnomalySeverity(StrEnum):
+    """Operational severity derived from an anomaly's impact percentage.
+
+    Values progress from ``low`` to ``critical``. Use
+    :meth:`from_percentage` to apply the project's standard thresholds.
+    """
+
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -27,6 +33,12 @@ class AnomalySeverity(StrEnum):
 
 
 class AnomalyType(StrEnum):
+    """Classification describing the observed cost behavior.
+
+    ``UNKNOWN`` is used when the available AWS evidence is insufficient to
+    distinguish a spike, a new service, or a seasonal event.
+    """
+
     SPIKE = "spike"
     NEW_SERVICE = "new_service"
     SEASONAL = "seasonal"
@@ -34,12 +46,29 @@ class AnomalyType(StrEnum):
 
 
 class AnomalyFeedback(StrEnum):
+    """Feedback values accepted by AWS Cost Anomaly Detection.
+
+    ``YES`` confirms an anomaly, ``NO`` rejects it, and
+    ``PLANNED_ACTIVITY`` identifies an expected business event.
+    """
+
     YES = "YES"
     NO = "NO"
     PLANNED_ACTIVITY = "PLANNED_ACTIVITY"
 
 
 class AnomalyRootCause(BaseModel):
+    """One AWS dimension contributing to an anomaly.
+
+    Attributes:
+        service: AWS display name of the contributing service.
+        region: AWS region when returned by Cost Explorer; otherwise ``None``.
+        linked_account: Payer-linked account identifier, if available.
+        linked_account_name: Friendly linked-account name, if available.
+        usage_type: AWS usage type associated with the contribution.
+        contribution: Monetary contribution attributed to this cause.
+    """
+
     model_config = ConfigDict(frozen=True)
     service: str
     region: str | None = None
@@ -50,12 +79,29 @@ class AnomalyRootCause(BaseModel):
 
 
 class AnomalyScore(BaseModel):
+    """AWS anomaly scores for the event.
+
+    Attributes:
+        max_score: Highest score reached during the anomaly window.
+        current_score: Score in the most recent observation.
+    """
+
     model_config = ConfigDict(frozen=True)
     max_score: float
     current_score: float
 
 
 class AnomalyImpact(BaseModel):
+    """Observed and expected financial values for an anomaly.
+
+    Attributes:
+        max_impact: Highest impact observed in a single interval.
+        total_impact: Accumulated impact reported by AWS.
+        total_actual_spend: Actual spend during the anomaly window.
+        total_expected_spend: Baseline spend expected by the AWS model.
+        total_impact_percentage: Non-negative percentage impact reported by AWS.
+    """
+
     model_config = ConfigDict(frozen=True)
     max_impact: Decimal = Field(default=Decimal("0"))
     total_impact: Decimal = Field(default=Decimal("0"))
@@ -65,6 +111,25 @@ class AnomalyImpact(BaseModel):
 
 
 class Anomaly(BaseModel):
+    """Normalized Cost Explorer anomaly with evidence and classification.
+
+    Attributes:
+        id: Non-empty AWS anomaly identifier.
+        monitor_arn: ARN of the Cost Anomaly monitor that detected the event.
+        start_date: First date in the anomaly window.
+        end_date: Last known date, or ``None`` while the event is open.
+        dimension_value: Primary dimension value reported by AWS.
+        root_causes: Ranked evidence dimensions; may be empty.
+        score: Current and maximum AWS anomaly scores.
+        impact: Actual, expected, and impact amounts.
+        feedback: Operator feedback sent to AWS, if any.
+        severity: Operational severity used by Remora-Fin.
+        anomaly_type: Behavioral classification; defaults to ``UNKNOWN``.
+        is_recurring: Whether equivalent evidence was observed repeatedly.
+        variance_percentage: Actual-versus-expected difference in percent.
+        top_root_cause: Service with the greatest contribution, or ``None``.
+    """
+
     model_config = ConfigDict(frozen=True)
     id: str
     monitor_arn: str
@@ -102,6 +167,19 @@ class Anomaly(BaseModel):
 
 
 class AnomalyReport(BaseModel):
+    """Aggregated anomaly result for one analysis window.
+
+    Attributes:
+        total_anomalies: Number of events in ``anomalies``.
+        by_severity: Counts grouped by :class:`AnomalySeverity`.
+        by_type: Counts grouped by :class:`AnomalyType`.
+        total_actual_impact: Aggregated actual financial impact.
+        total_expected_without_anomalies: Aggregated baseline without anomalies.
+        anomalies: Individual normalized events.
+        generated_at: Local timestamp at which the report was assembled.
+        net_financial_impact: Difference between actual and expected totals.
+    """
+
     model_config = ConfigDict(frozen=True)
     total_anomalies: int = Field(ge=0)
     by_severity: dict[AnomalySeverity, int] = Field(default_factory=dict)

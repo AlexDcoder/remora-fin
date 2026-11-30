@@ -100,6 +100,10 @@ class AWSSession:
     def s3(self) -> S3Client:
         return cast("S3Client", self._sync_client("s3"))
 
+    def athena(self) -> Any:
+        """Return the regional Athena client used for read-only CUR queries."""
+        return self._sync_client("athena")
+
     def sts(self) -> STSClient:
         return cast("STSClient", self._sync_client("sts"))
 

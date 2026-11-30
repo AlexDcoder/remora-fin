@@ -25,6 +25,8 @@ env/
 
 # Ruff cache
 .ruff_cache/
+.uv-cache/
+site/
 
 # IDE
 .vscode/
@@ -59,5 +61,5 @@ htmlcov/
 .github/CODEOWNERS
 
 # Generated reports can contain account IDs, resource ARNs, and billing data.
-# Keep public, anonymized documentation assets under docs/ explicitly reviewed.
-docs/*
+reports/*
+!reports/.gitkeep

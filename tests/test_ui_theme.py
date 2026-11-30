@@ -76,19 +76,19 @@ async def test_dashboard_screen_uses_tactical_theme_and_live_status(monkeypatch:
 
         selector = app.screen.query_one("#service-selector", Select)
         current = selector.query_one(SelectCurrent)
-        assert current.styles.color.hex.lower() == "#ffffff"
-        assert current.query_one("#label", Static).styles.color.hex.lower() == "#ffffff"
+        assert current.styles.color.hex.lower() == "#e6f4f8"
+        assert current.query_one("#label", Static).styles.color.hex.lower() == "#e6f4f8"
         assert await pilot.click(current)
         overlay = selector.query_one(SelectOverlay)
         assert overlay.display
         assert overlay.option_count == 2
-        assert overlay.styles.color.hex.lower() == "#ffffff"
-        assert overlay.styles.background.hex.lower() == "#16181d"
+        assert overlay.styles.color.hex.lower() == "#e6f4f8"
+        assert overlay.styles.background.hex.lower() == "#121b24"
         option_style = overlay.get_component_styles("option-list--option")
         highlighted_style = overlay.get_component_styles("option-list--option-highlighted")
-        assert option_style.color.hex.lower() == "#ffffff"
-        assert highlighted_style.color.hex.lower() == "#0a0a0a"
-        assert highlighted_style.background.hex.lower() == "#42e3f5"
+        assert option_style.color.hex.lower() == "#e6f4f8"
+        assert highlighted_style.color.hex.lower() == "#081018"
+        assert highlighted_style.background.hex.lower() == "#35d6e8"
 
         await pilot.press("down", "enter")
         assert selector.value == "S3"

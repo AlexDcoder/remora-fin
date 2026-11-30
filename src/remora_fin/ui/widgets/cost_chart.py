@@ -41,11 +41,11 @@ class CostChartWidget(Static):
             bar_len = int((v / max_val) * bar_width) if max_val > 0 else 0
 
             if v > max_val * 0.8:
-                color = "#ff5252"
+                color = "#ff6b6b"
             elif v > max_val * 0.5:
-                color = "#ffb300"
+                color = "#f6b84a"
             else:
-                color = "#42e3f5"
+                color = "#35d6e8"
 
             bar = "━" * bar_len
             lines.append(f"[#8b949e]{d:<12}[/] [{color}]{bar}[/]  [#ffffff]${v:,.2f}[/]")

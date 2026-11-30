@@ -136,6 +136,9 @@ SERVICE_NAME_MAP = {
     "Config": "Config",
     "AWS IAM": "IAM",
     "IAM": "IAM",
+    "Amazon Elastic File System": "EFS",
+    "AWS EFS": "EFS",
+    "AWS Step Functions": "Step Functions",
 }
 
 

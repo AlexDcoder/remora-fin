@@ -18,6 +18,16 @@ logger = logging.getLogger(__name__)
 
 
 class ResourceConfig(NamedTuple):
+    """Declarative recipe for listing and normalizing one AWS resource type.
+
+    Attributes:
+        client_name: boto3/aioboto3 service client name.
+        paginator_name: Paginator operation, or ``None`` for a direct call.
+        list_method: Direct async client method used without a paginator.
+        result_path: Nested response keys leading to the resource list.
+        mapper: Optional function that converts each AWS item to a stable dict.
+    """
+
     client_name: str
     paginator_name: str | None
     list_method: str | None = None
@@ -152,6 +162,36 @@ RESOURCE_REGISTRY: dict[str, ResourceConfig] = {
             "state": x["State"],
             "is_default": x["IsDefault"],
         },
+    ),
+    "api gateway": ResourceConfig(
+        client_name="apigateway",
+        paginator_name="get_rest_apis",
+        result_path=["items"],
+        mapper=lambda x: {"id": x["id"], "name": x["name"], "created": x["createdDate"].isoformat()},
+    ),
+    "efs": ResourceConfig(
+        client_name="efs",
+        paginator_name="describe_file_systems",
+        result_path=["FileSystems"],
+        mapper=lambda x: {"id": x["FileSystemId"], "state": x["LifeCycleState"], "name": x.get("Name", "")},
+    ),
+    "elb": ResourceConfig(
+        client_name="elbv2",
+        paginator_name="describe_load_balancers",
+        result_path=["LoadBalancers"],
+        mapper=lambda x: {"name": x["LoadBalancerName"], "type": x["Type"], "state": x["State"]["Code"]},
+    ),
+    "route 53": ResourceConfig(
+        client_name="route53",
+        paginator_name="list_hosted_zones",
+        result_path=["HostedZones"],
+        mapper=lambda x: {"id": x["Id"], "name": x["Name"], "private": x["Config"]["PrivateZone"]},
+    ),
+    "step functions": ResourceConfig(
+        client_name="stepfunctions",
+        paginator_name="list_state_machines",
+        result_path=["stateMachines"],
+        mapper=lambda x: {"name": x["name"], "arn": x["stateMachineArn"], "type": x["type"]},
     ),
 }
 

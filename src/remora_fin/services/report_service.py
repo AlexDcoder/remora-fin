@@ -1039,10 +1039,98 @@ class FastTableFormatter(ReportFormatter):
         ]
         return self._serialize(pl.DataFrame(rows)) if rows else ""
 
+    @staticmethod
+    def _full_report_rows(data: FullReport, metadata: ReportMetadata | None) -> list[dict[str, str]]:
+        """Flatten a full report into one analysis-friendly CSV table."""
+        rows: list[dict[str, str]] = []
+
+        def add(section: str, metric: str, dimension: str = "", value: Any = "", details: Any = "") -> None:
+            rows.append(
+                {
+                    "section": section,
+                    "metric": metric,
+                    "dimension": dimension,
+                    "value": str(value),
+                    "details": json.dumps(details, default=str) if isinstance(details, (dict, list)) else str(details),
+                }
+            )
+
+        if metadata:
+            add("metadata", "period_start", value=metadata.period.start)
+            add("metadata", "period_end", value=metadata.period.end)
+            add("metadata", "account_id", value=metadata.account_id or "")
+
+        if data.cost_breakdown:
+            summary = data.cost_breakdown.summary
+            if summary:
+                add("cost_summary", "total_cost", value=summary.total_cost)
+                add("cost_summary", "daily_average", value=summary.daily_average)
+                add("cost_summary", "top_service", value=summary.top_service)
+            for group in data.cost_breakdown.groups:
+                add(
+                    "cost_by_service",
+                    "cost",
+                    group.key,
+                    group.cost,
+                    {"percentage": group.percentage, "usage_quantity": str(group.usage_quantity)},
+                )
+
+        if data.cost_trend:
+            for trend_point in data.cost_trend.points:
+                add("cost_trend", "cost", str(trend_point.date), trend_point.cost)
+
+        if data.anomalies:
+            for anomaly in data.anomalies.anomalies:
+                top_cause = anomaly.top_root_cause()
+                add(
+                    "anomalies",
+                    anomaly.severity.value,
+                    top_cause or anomaly.id,
+                    anomaly.impact.total_impact,
+                    {
+                        "actual_spend": str(anomaly.impact.total_actual_spend),
+                        "expected_spend": str(anomaly.impact.total_expected_spend),
+                        "variance_percentage": anomaly.variance_percentage,
+                    },
+                )
+
+        if data.forecast:
+            for forecast_point in data.forecast.predictions:
+                add("forecast", "predicted_cost", str(forecast_point.date), forecast_point.predicted_cost)
+
+        for service, count in (data.infrastructure_summary or {}).items():
+            add("infrastructure", "resource_count", service, count)
+
+        for key, value in (data.governance or {}).items():
+            add("governance", key, value=value)
+
+        for category, value in (data.unit_economics or {}).items():
+            add("unit_economics", category, value=value)
+
+        for price_item, price_value in (data.pricing_summary or {}).items():
+            add("pricing", "rate", price_item, price_value)
+
+        if data.recommendations:
+            for recommendation in data.recommendations.recommendations:
+                add(
+                    "recommendations",
+                    recommendation.severity.value,
+                    recommendation.resource_id,
+                    recommendation.estimated_monthly_savings or 0,
+                    {
+                        "service": recommendation.service,
+                        "title": recommendation.title,
+                        "suggested_action": recommendation.suggested_action,
+                    },
+                )
+
+        return rows
+
     def format_full(
         self, data: FullReport, metadata: ReportMetadata | None = None, config: ReportConfig | None = None
     ) -> str:
-        return "Comprehensive report not supported in CSV yet."
+        columns = ["section", "metric", "dimension", "value", "details"]
+        return self._serialize(pl.DataFrame(self._full_report_rows(data, metadata), schema=columns))
 
 
 class MarkdownFormatter(ReportFormatter):

@@ -21,7 +21,7 @@ class AccuracyMeter(Static):
             self.update(f"[bold #ffffff]{self._label.upper()}[/] [#6e7681]DATA UNAVAILABLE[/]")
         else:
             pct = max(0.0, min(100.0, self._accuracy * 100))
-            color = "#42e3f5" if pct >= 80 else "#ffb300" if pct >= 50 else "#ff5252"
+            color = "#a78bfa" if pct >= 80 else "#f6b84a" if pct >= 50 else "#ff6b6b"
             bar_len = int(pct / 100 * 20)
             bar = "━" * bar_len
             track = "━" * (20 - bar_len)

@@ -1,49 +1,49 @@
-/* Remora tactical dashboard. Cyan is reserved for actions and selected rows. */
-Screen { background: #0d0e12; color: #a0a8b6; }
+/* Remora deep-sea dashboard. Cyan is reserved for actions and selected rows. */
+Screen { background: #0b1118; color: #e6f4f8; }
 DashboardScreen {
     layout: vertical;
-    background: #0d0e12;
+    background: #0b1118;
 }
-Footer { background: #0a0a0a; color: #6e7681; }
-Footer > .footer--key { background: #16181d; color: #a0a8b6; }
+Footer { background: #081018; color: #7f95a6; }
+Footer > .footer--key { background: #121b24; color: #e6f4f8; }
 
 .status-bar {
     width: 100%;
     height: 4;
     padding: 0 2;
-    background: #121418;
-    border-bottom: solid #2a2e37;
+    background: #121b24;
+    border-bottom: solid #263442;
     align: left middle;
 }
-.breadcrumbs { width: 1fr; height: 1; color: #ffffff; text-style: bold; }
+.breadcrumbs { width: 1fr; height: 1; color: #e6f4f8; text-style: bold; }
 .status-pill {
     width: auto;
     height: 3;
     margin-left: 1;
     padding: 0 1;
-    background: #16181d;
-    border: solid #333742;
-    color: #a0a8b6;
+    background: #121b24;
+    border: solid #263442;
+    color: #e6f4f8;
     text-style: bold;
 }
-.status-pill.okay { color: #00e676; }
-.status-pill.warning { color: #ffb300; }
-.status-pill.error { color: #ff5252; }
-.status-pill.accent { color: #42e3f5; }
+.status-pill.okay { color: #43d17a; }
+.status-pill.warning { color: #f6b84a; }
+.status-pill.error { color: #ff6b6b; }
+.status-pill.accent { color: #35d6e8; }
 
 .page-heading { width: 100%; height: 4; padding: 0 2; }
-.page-title { height: 1; color: #ffffff; text-style: bold; }
-.page-subtitle, .status-context { height: 1; color: #6e7681; }
+.page-title { height: 1; color: #e6f4f8; text-style: bold; }
+.page-subtitle, .status-context { height: 1; color: #7f95a6; }
 
 DashboardWidget {
     width: 100%;
     height: 1fr;
     padding: 0 2 1 2;
-    background: #0d0e12;
+    background: #0b1118;
     overflow-y: auto;
 }
-.panel, .kpi-card { background: #121418; border: solid #2a2e37; }
-.section-title { color: #ffffff; text-style: bold; }
+.panel, .kpi-card { background: #121b24; border: solid #263442; }
+.section-title { color: #e6f4f8; text-style: bold; }
 
 #control-row {
     width: 100%;
@@ -52,7 +52,7 @@ DashboardWidget {
     margin-bottom: 1;
     align: left middle;
 }
-#filter-label { width: auto; margin-right: 2; color: #8b949e; text-style: bold; }
+#filter-label { width: auto; margin-right: 2; color: #8fc7d3; text-style: bold; }
 #service-selector { width: 1fr; }
 #view-toggle, #recommendations-toggle { width: 20; min-width: 20; margin-left: 1; }
 
@@ -65,20 +65,20 @@ DashboardWidget {
     padding: 1 2;
 }
 #kpi-savings { margin-right: 0; }
-.kpi-index { dock: right; width: 3; color: #333742; text-style: bold; }
-.kpi-label { height: 1; color: #8b949e; text-style: bold; }
-.kpi-value { height: 2; margin-top: 1; color: #ffffff; text-style: bold; }
-.kpi-card.warning .kpi-value { color: #ffb300; }
-.kpi-card.danger .kpi-value { color: #ff5252; }
+.kpi-index { dock: right; width: 3; color: #263442; text-style: bold; }
+.kpi-label { height: 1; color: #8fc7d3; text-style: bold; }
+.kpi-value { height: 2; margin-top: 1; color: #e6f4f8; text-style: bold; }
+.kpi-card.warning .kpi-value { color: #f6b84a; }
+.kpi-card.danger .kpi-value { color: #ff6b6b; }
 
 #service-status-header {
     width: 100%;
     height: 2;
     padding: 0 1;
-    color: #8b949e;
-    background: #16181d;
-    border-left: solid #2a2e37;
-    border-right: solid #2a2e37;
+    color: #8fc7d3;
+    background: #121b24;
+    border-left: solid #263442;
+    border-right: solid #263442;
     text-style: bold;
 }
 #dashboard-content-switcher { width: 100%; height: 18; margin-bottom: 1; }
@@ -86,79 +86,79 @@ CostChartWidget { width: 100%; height: 100%; padding: 1 2; overflow-y: auto; }
 #dashboard-report-table { width: 100%; height: 100%; }
 #dashboard-recommendations-table { width: 100%; height: 100%; }
 
-DataTable { background: #121418; color: #a0a8b6; border: solid #2a2e37; }
-DataTable > .datatable--header { background: #16181d; color: #ffffff; text-style: bold; }
-DataTable > .datatable--cursor { background: #42e3f5; color: #0a0a0a; text-style: bold; }
-DataTable > .datatable--hover { background: #22272e; }
+DataTable { background: #121b24; color: #e6f4f8; border: solid #263442; }
+DataTable > .datatable--header { background: #16232e; color: #e6f4f8; text-style: bold; }
+DataTable > .datatable--cursor { background: #35d6e8; color: #081018; text-style: bold; }
+DataTable > .datatable--hover { background: #1a2a36; }
 
 Button {
     height: 3;
     min-width: 10;
-    background: #16181d;
-    color: #ffffff;
-    border: solid #333742;
+    background: #121b24;
+    color: #e6f4f8;
+    border: solid #263442;
     text-style: bold;
 }
-Button.primary-action, Button.-primary { background: #42e3f5; color: #0a0a0a; border: none; }
-Button.primary-action:hover, Button.-primary:hover { background: #73eef9; color: #0a0a0a; }
-Button.secondary-action:hover { background: #22272e; }
+Button.primary-action, Button.-primary { background: #35d6e8; color: #081018; border: none; }
+Button.primary-action:hover, Button.-primary:hover { background: #7ae6f1; color: #081018; }
+Button.secondary-action:hover { background: #1a2a36; }
 
-Input { height: 3; background: #16181d; color: #ffffff; border: solid #333742; }
-Input:focus { border: solid #42e3f5; }
-Input > .input--placeholder { color: #6e7681; }
-Select { height: 3; background: transparent; color: #ffffff; border: none; }
+Input { height: 3; background: #121b24; color: #e6f4f8; border: solid #263442; }
+Input:focus { border: solid #35d6e8; }
+Input > .input--placeholder { color: #7f95a6; }
+Select { height: 3; background: transparent; color: #e6f4f8; border: none; }
 Select > SelectCurrent {
     height: 3;
     padding: 0 1;
-    background: #16181d;
-    color: #ffffff;
-    border: solid #333742;
+    background: #121b24;
+    color: #e6f4f8;
+    border: solid #263442;
 }
-Select > SelectCurrent Static#label { color: #8b949e; }
-Select > SelectCurrent.-has-value Static#label { color: #ffffff; }
-Select > SelectCurrent .arrow { color: #42e3f5; }
-Select:focus > SelectCurrent { background: #1c2026; border: solid #42e3f5; }
+Select > SelectCurrent Static#label { color: #8fc7d3; }
+Select > SelectCurrent.-has-value Static#label { color: #e6f4f8; }
+Select > SelectCurrent .arrow { color: #35d6e8; }
+Select:focus > SelectCurrent { background: #1a2a36; border: solid #35d6e8; }
 Select > SelectOverlay {
     max-height: 16;
-    background: #16181d;
-    color: #ffffff;
-    border: solid #333742;
+    background: #121b24;
+    color: #e6f4f8;
+    border: solid #263442;
 }
 Select > SelectOverlay > .option-list--option {
-    background: #16181d;
-    color: #ffffff;
+    background: #121b24;
+    color: #e6f4f8;
 }
 Select > SelectOverlay > .option-list--option-highlighted,
 Select > SelectOverlay:focus > .option-list--option-highlighted,
 Select > SelectOverlay > .option-list--option-hover {
-    background: #42e3f5;
-    color: #0a0a0a;
+    background: #35d6e8;
+    color: #081018;
     text-style: bold;
 }
 
 ProgressBar { height: 1; }
 ProgressBar Bar { height: 1; width: 1fr; }
-.usage-low Bar > .bar--bar { color: #42e3f5; background: #2a2e37; }
-.usage-medium Bar > .bar--bar { color: #ffb300; background: #2a2e37; }
-.usage-high Bar > .bar--bar { color: #ff5252; background: #2a2e37; }
+.usage-low Bar > .bar--bar { color: #35d6e8; background: #263442; }
+.usage-medium Bar > .bar--bar { color: #f6b84a; background: #263442; }
+.usage-high Bar > .bar--bar { color: #ff6b6b; background: #263442; }
 
 .log-panel {
     width: 100%;
     height: 7;
     padding: 0 1;
-    background: #0a0a0a;
-    border: solid #2a2e37;
+    background: #081018;
+    border: solid #263442;
 }
-.log-heading { height: 1; color: #ffffff; text-style: bold; }
-.log-stream { height: 1fr; background: #0a0a0a; color: #a0a8b6; }
+.log-heading { height: 1; color: #e6f4f8; text-style: bold; }
+.log-stream { height: 1fr; background: #081018; color: #e6f4f8; }
 
-.error-banner { background: #2a181a; color: #ff5252; border: solid #5a3035; padding: 0 1; }
-.success-banner { background: #12251d; color: #00e676; border: solid #27513b; padding: 0 1; }
+.error-banner { background: #311c22; color: #ff6b6b; border: solid #6b3942; padding: 0 1; }
+.success-banner { background: #132b23; color: #43d17a; border: solid #2f6549; padding: 0 1; }
 
-AnomalyPanel, ForecastPanel { width: 100%; height: 1fr; padding: 1 2; background: #0d0e12; }
+AnomalyPanel, ForecastPanel { width: 100%; height: 1fr; padding: 1 2; background: #0b1118; }
 AnomalyDetailCard, AccuracyMeter {
-    background: #121418;
-    border: solid #2a2e37;
+    background: #121b24;
+    border: solid #263442;
     padding: 1 2;
     margin: 1 0;
 }
