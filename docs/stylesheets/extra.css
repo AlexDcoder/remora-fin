@@ -1,0 +1,72 @@
+/* Offline-safe mathematical notation rendered natively by modern browsers. */
+.md-typeset math[display="block"] {
+  display: block;
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  color: var(--md-typeset-color);
+  font-size: 1.08rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--md-code-bg-color) 75%, transparent);
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+
+.md-typeset math:not([display="block"]) {
+  color: var(--md-typeset-color);
+  font-size: 1em;
+}
+
+@media screen and (max-width: 44.9844em) {
+  .md-typeset math[display="block"] {
+    justify-content: flex-start;
+    font-size: 1rem;
+    text-align: left;
+  }
+}
+
+/* Scikit-learn-inspired API reference layout. */
+.md-typeset .api-signature {
+  margin: 1rem 0 1.5rem;
+}
+
+.md-typeset .api-signature .highlight {
+  margin: 0;
+  border-left: 0.2rem solid var(--md-accent-fg-color);
+}
+
+.md-typeset .api-signature pre > code {
+  padding: 1rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.md-typeset .doc-section-title {
+  display: block;
+  margin: 1.4rem 0 0.75rem;
+  padding: 0.35rem 0.55rem;
+  background: var(--md-code-bg-color);
+  border-left: 0.15rem solid var(--md-accent-fg-color);
+  font-weight: 700;
+}
+
+.md-typeset .doc-object .doc-heading {
+  scroll-margin-top: 4rem;
+}
+
+.md-typeset .doc-object .doc-contents {
+  padding-left: 0.8rem;
+  border-left: 0.05rem solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .doc-object .doc-labels {
+  font-size: 0.72rem;
+}
+
+.md-nav__item .md-nav__link--active {
+  font-weight: 700;
+}
+
