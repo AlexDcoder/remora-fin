@@ -52,10 +52,11 @@ def _keys() -> Iterator[str]:
     if os.name == "nt":
         import msvcrt
 
+        console_input: Any = msvcrt
         while True:
-            key = msvcrt.getwch()
+            key = console_input.getwch()
             if key in ("\x00", "\xe0"):
-                key = msvcrt.getwch()
+                key = console_input.getwch()
                 yield {"H": "up", "P": "down", "K": "left", "M": "right"}.get(key, "")
             else:
                 yield {"\r": "enter", "\x08": "backspace", "\x1b": "escape"}.get(key, key)
