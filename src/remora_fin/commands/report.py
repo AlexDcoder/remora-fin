@@ -11,9 +11,9 @@ from pathlib import Path
 import rich_argparse
 from rich.console import Console
 from rich.panel import Panel
-from rich.status import Status
 
 from remora_fin.commands.utils import aws_command, get_common_parser, parse_dates
+from remora_fin.presentation import COMMAND, MUTED, SUCCESS, TEXT, animated_status
 from remora_fin.schemas import (
     CostBreakdown,
     CostTrend,
@@ -25,6 +25,7 @@ from remora_fin.schemas import (
     ReportMetadata,
 )
 from remora_fin.services import (
+    AthenaCostService,
     AWSSession,
     CostService,
     DashboardService,
@@ -40,6 +41,28 @@ console = Console()
 DEFAULT_REPORTS_DIR = "reports"
 
 
+def resolve_output_path(
+    output: str | None,
+    *,
+    filename: str,
+    default_directory: Path | None = None,
+) -> Path:
+    """Resolve a report destination, accepting either a file or a directory.
+
+    ``--output .`` deliberately keeps the report in the current working
+    directory. Existing directories and paths ending in a separator use the
+    generated report filename; any other value remains an exact file path.
+    """
+
+    if output is None:
+        return (default_directory or Path.cwd() / DEFAULT_REPORTS_DIR) / filename
+
+    destination = Path(output).expanduser()
+    if destination.is_dir() or output.endswith(("/", "\\")):
+        return destination / filename
+    return destination
+
+
 @aws_command
 async def report(args: argparse.Namespace, session: AWSSession) -> None:
     """Generate a cost report."""
@@ -47,6 +70,21 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
 
     cost_service = CostService(session)
     report_service = ReportService()
+    athena_cost_service = None
+    if args.source == "athena":
+        if not (args.athena_database and args.athena_table and args.athena_output_location):
+            raise ValueError(
+                "Athena source requires --athena-database, --athena-table, and --athena-output-location."
+            )
+        athena_cost_service = AthenaCostService(
+            session,
+            database=args.athena_database,
+            table=args.athena_table,
+            output_location=args.athena_output_location,
+            workgroup=args.athena_workgroup,
+        )
+        if args.type == "full":
+            raise ValueError("Use --type breakdown or --type trend with --source athena.")
 
     # Build filters
     filters = ReportFilters(
@@ -69,6 +107,11 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
         "redshift": "redshift",
         "elasticache": "elasticache",
         "sagemaker": "sagemaker",
+        "api-gateway": "api gateway",
+        "efs": "elastic file system",
+        "elb": "elastic load balancing",
+        "route53": "route 53",
+        "step-functions": "step functions",
     }
 
     def _matches_service(aws_service_name: str) -> bool:
@@ -87,8 +130,8 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
 
     data: CostBreakdown | CostTrend | FullReport
 
-    with Status(f"[bold #00f3ff]Fetching {metric} data...\n", console=console) as status:
-        logger.info("Period: [#39ff14]%s[/] to [#39ff14]%s[/]", start, end)
+    with animated_status(f"Fetching {metric} data...", console) as status:
+        logger.info("Period: [%s]%s[/] to [%s]%s[/]", SUCCESS, start, SUCCESS, end)
 
         if args.type == "full":
             dashboard_service = DashboardService(session)
@@ -176,17 +219,25 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
                 recommendations=recommendations,
             )
         elif args.type == "trend":
-            data = await cost_service.get_daily_trend_async(start, end, metric=metric)
+            data = (
+                await athena_cost_service.get_daily_trend_async(start, end, args.account)
+                if athena_cost_service
+                else await cost_service.get_daily_trend_async(start, end, metric=metric)
+            )
         elif args.type == "account":
             data = await cost_service.get_cost_by_account_async(start, end, metric=metric)
         else:  # breakdown/service
-            data = await cost_service.get_cost_by_service_async(start, end, metric=metric)
+            data = (
+                await athena_cost_service.get_cost_breakdown_async(start, end, args.account)
+                if athena_cost_service
+                else await cost_service.get_cost_by_service_async(start, end, metric=metric)
+            )
             if service_filters:
                 filtered_entries = [e for e in data.entries if _matches_service(e.service)]
                 filtered_groups = [g for g in data.groups if _matches_service(g.key)]
                 data = data.model_copy(update={"entries": filtered_entries, "groups": filtered_groups})
 
-        status.update("\n[bold #4b86b4]Generating report...\n")
+        status.update(f"[bold {MUTED}]Generating report...[/]")
 
         # Prepare metadata
         identity = session.get_caller_identity()
@@ -199,14 +250,9 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
 
         # Output path
         output_ext = "xlsx" if fmt == ReportFormat.EXCEL else fmt.value
-        if not args.output:
-            svc_tag = f"_{'_'.join([s.lower() for s in args.service])}" if args.service else ""
-            filename = (
-                f"remora_report_{args.type}{svc_tag}_{metadata.account_id or 'unknown'}_{session.region}.{output_ext}"
-            )
-            output_path = Path.cwd() / DEFAULT_REPORTS_DIR / filename
-        else:
-            output_path = Path(args.output)
+        svc_tag = f"_{'_'.join([s.lower() for s in args.service])}" if args.service else ""
+        filename = f"remora_report_{args.type}{svc_tag}_{metadata.account_id or 'unknown'}_{session.region}.{output_ext}"
+        output_path = resolve_output_path(args.output, filename=filename)
 
         config = ReportConfig(
             format=fmt,
@@ -219,12 +265,12 @@ async def report(args: argparse.Namespace, session: AWSSession) -> None:
         report_service.generate_report(data, config, metadata)
 
     success_panel = Panel(
-        f"[bold #39ff14]Success![/]\n\n"
-        f"Report Type: [#00f3ff]{args.type.upper()}[/]\n"
-        f"Format:      [#4b86b4]{fmt.value.upper()}[/]\n"
-        f"Location:    [#e6f4f8]{output_path.absolute()}[/]",
-        title="[bold #00f3ff]REMORA-FIN | Report Engine[/]",
-        border_style="#00f3ff",
+        f"[bold {SUCCESS}]Success![/]\n\n"
+        f"Report Type: [{COMMAND}]{args.type.upper()}[/]\n"
+        f"Format:      [{MUTED}]{fmt.value.upper()}[/]\n"
+        f"Location:    [{TEXT}]{output_path.absolute()}[/]",
+        title=f"[bold {COMMAND}]REMORA-FIN | Report Engine[/]",
+        border_style=COMMAND,
     )
     console.print(success_panel)
 
@@ -301,11 +347,30 @@ def add_report_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentPa
         help="Filter by one or more AWS services (e.g., --service ec2 s3)",
     )
     parser.add_argument(
+        "--source",
+        choices=["cost-explorer", "athena"],
+        default="cost-explorer",
+        help="Cost source; Athena queries a CUR table and supports linked-account filters",
+    )
+    parser.add_argument(
+        "--account",
+        nargs="+",
+        default=None,
+        help="One or more linked AWS account IDs (supported with --source athena)",
+    )
+    parser.add_argument("--athena-database", help="Athena database containing the CUR table")
+    parser.add_argument("--athena-table", help="Athena CUR table or compatible view")
+    parser.add_argument("--athena-workgroup", default="primary", help="Athena workgroup (default: primary)")
+    parser.add_argument(
+        "--athena-output-location",
+        help="S3 URI where Athena stores query results, e.g. s3://my-bucket/athena-results/",
+    )
+    parser.add_argument(
         "--output",
         "-o",
         type=str,
         default=None,
-        help="Output file path (defaults to an auto-generated file under reports/)",
+        help="Output file or directory; use '.' for the current directory (default: reports/)",
     )
     parser.add_argument(
         "--include-charts",

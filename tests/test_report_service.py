@@ -159,3 +159,16 @@ def test_full_report_includes_recommendations_in_markdown_and_json(
     assert pdf_report.startswith(b"%PDF")
     assert isinstance(excel_report, bytes)
     assert excel_report.startswith(b"PK")
+
+
+def test_generate_full_report_as_csv(
+    report_service: ReportService, mock_cost_breakdown: CostBreakdown, report_metadata: ReportMetadata
+) -> None:
+    data = FullReport(cost_breakdown=mock_cost_breakdown, infrastructure_summary={"EC2": 3})
+
+    report = report_service.generate_report(data, config=ReportConfig(format=ReportFormat.CSV), metadata=report_metadata)
+
+    assert isinstance(report, str)
+    assert "section,metric,dimension,value,details" in report
+    assert "cost_by_service,cost,AmazonEC2,100.00" in report
+    assert "infrastructure,resource_count,EC2,3" in report

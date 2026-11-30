@@ -9,9 +9,9 @@ from datetime import date, timedelta
 import rich_argparse
 from rich.console import Console
 from rich.panel import Panel
-from rich.status import Status
 
 from remora_fin.commands.utils import aws_command, get_common_parser
+from remora_fin.presentation import COMMAND, INSIGHT, MUTED, SUCCESS, TEXT, WARNING, animated_status
 from remora_fin.schemas import ForecastMetric
 from remora_fin.services import AWSSession, ForecastService
 
@@ -37,8 +37,8 @@ async def forecast_cmd(args: argparse.Namespace, session: AWSSession) -> None:
     console = Console()
 
     # Fetch data
-    with Status("[bold #39ff14]Calculating forecast...", console=console) as status:
-        logger.info("Period: [#39ff14]%s[/] to [#39ff14]%s[/]", start, end)
+    with animated_status("Calculating forecast...", console, tone=INSIGHT) as status:
+        logger.info("Period: [%s]%s[/] to [%s]%s[/]", SUCCESS, start, SUCCESS, end)
         # Use async version if it's native ARIMA, fallback to sync otherwise
         try:
             result = await forecast_service.get_aws_native_forecast_async(
@@ -58,18 +58,18 @@ async def forecast_cmd(args: argparse.Namespace, session: AWSSession) -> None:
                 group_by_key=args.group_by_key,
             )
 
-        status.update("[bold #4b86b4]Formatting results...")
+        status.update(f"[bold {MUTED}]Formatting results...[/]")
 
     # Output
     from rich.table import Table
 
     result_table = Table(
-        title=f"[bold #39ff14]Forecasted Spend ({start} to {end})[/]",
-        header_style="bold #00f3ff",
-        border_style="#4b86b4",
+        title=f"[bold {INSIGHT}]Forecasted Spend ({start} to {end})[/]",
+        header_style=f"bold {COMMAND}",
+        border_style=MUTED,
     )
     result_table.add_column("Date", style="dim")
-    result_table.add_column("Predicted Cost (USD)", justify="right", style="bold #39ff14")
+    result_table.add_column("Predicted Cost (USD)", justify="right", style=f"bold {INSIGHT}")
 
     for p in result.predictions[:15]:  # Show first 15 days
         result_table.add_row(str(p.date), f"${p.predicted_cost:,.2f}")
@@ -95,9 +95,9 @@ async def forecast_cmd(args: argparse.Namespace, session: AWSSession) -> None:
             title="[bold #39ff14]» FORECAST SCENARIO ANALYSIS[/]",
             border_style="#4b86b4",
         )
-        scenario_table.add_column("Scenario", style="#e6f4f8")
-        scenario_table.add_column("Total Cost", justify="right", style="bold #39ff14")
-        scenario_table.add_column("vs Baseline", justify="right", style="#ffff00")
+        scenario_table.add_column("Scenario", style=TEXT)
+        scenario_table.add_column("Total Cost", justify="right", style=f"bold {INSIGHT}")
+        scenario_table.add_column("vs Baseline", justify="right", style=WARNING)
 
         baseline_total = result.total_predicted_cost
         for name, scenario_result in scenarios.items():
@@ -111,10 +111,10 @@ async def forecast_cmd(args: argparse.Namespace, session: AWSSession) -> None:
         console.print(scenario_table)
 
     summary_panel = Panel(
-        f"Total Predicted: [bold #39ff14]${result.total_predicted_cost:,.2f}[/]\n"
-        f"Model Used:     [#e6f4f8]{result.model_used.value}[/]",
-        title="[bold #00f3ff]REMORA-FIN | Forecast Engine[/]",
-        border_style="#39ff14",
+        f"Total Predicted: [bold {INSIGHT}]${result.total_predicted_cost:,.2f}[/]\n"
+        f"Model Used:     [{TEXT}]{result.model_used.value}[/]",
+        title=f"[bold {COMMAND}]REMORA-FIN | Forecast Engine[/]",
+        border_style=INSIGHT,
         expand=False,
     )
     console.print(summary_panel)

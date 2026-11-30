@@ -6,6 +6,7 @@ This package contains all service implementations for AWS FinOps operations.
 # ─── Infrastructure Services ───
 # ─── Core Business Services ───
 from remora_fin.services.anomaly_service import AnomalyService
+from remora_fin.services.athena_cost_service import AthenaCostService
 from remora_fin.services.aws_service import AWSSession
 from remora_fin.services.base_service import BaseService
 from remora_fin.services.cache_service import CacheService
@@ -25,6 +26,7 @@ from remora_fin.services.unit_economics_service import UnitEconomicsService
 __all__ = [
     "AWSSession",
     "AnomalyService",
+    "AthenaCostService",
     "BaseService",
     "CacheService",
     "ConfigBuilder",

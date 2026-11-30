@@ -35,6 +35,12 @@ class DashboardWidget(Container):
         "SQS",
         "ECS",
         "EKS",
+        "VPC",
+        "API Gateway",
+        "EFS",
+        "ELB",
+        "Route 53",
+        "Step Functions",
     ]
 
     def __init__(

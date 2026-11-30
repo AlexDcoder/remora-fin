@@ -106,6 +106,14 @@ class UIFacade:
                 "SecretsManager",
                 "SNS",
                 "SQS",
+                "ECS",
+                "EKS",
+                "VPC",
+                "API Gateway",
+                "EFS",
+                "ELB",
+                "Route 53",
+                "Step Functions",
             }
 
             services = sorted(list(cost_services | integrated_services))
