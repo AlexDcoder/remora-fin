@@ -18,6 +18,16 @@ logger = logging.getLogger(__name__)
 
 
 class ResourceConfig(NamedTuple):
+    """Declarative recipe for listing and normalizing one AWS resource type.
+
+    Attributes:
+        client_name: boto3/aioboto3 service client name.
+        paginator_name: Paginator operation, or ``None`` for a direct call.
+        list_method: Direct async client method used without a paginator.
+        result_path: Nested response keys leading to the resource list.
+        mapper: Optional function that converts each AWS item to a stable dict.
+    """
+
     client_name: str
     paginator_name: str | None
     list_method: str | None = None
