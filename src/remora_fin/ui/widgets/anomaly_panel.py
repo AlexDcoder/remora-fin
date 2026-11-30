@@ -14,16 +14,16 @@ class SeverityBadge(Static):
     """Colored badge for anomaly severity."""
 
     COLOR_MAP: ClassVar[dict[str, str]] = {
-        "low": "#00e676",
-        "medium": "#ffb300",
-        "high": "#ffb300",
-        "critical": "#ff5252",
+        "low": "#43d17a",
+        "medium": "#f6b84a",
+        "high": "#f6b84a",
+        "critical": "#ff6b6b",
     }
 
     def __init__(self, severity: str) -> None:
         super().__init__()
         self._severity = severity
-        self._color = self.COLOR_MAP.get(severity, "#a0a8b6")
+        self._color = self.COLOR_MAP.get(severity, "#e6f4f8")
 
     def on_mount(self) -> None:
         color = self._color
@@ -49,7 +49,7 @@ class AnomalyDetailCard(Vertical):
             Label(f"[bold #ffffff]TIMELINE:[/] [#a0a8b6]{a.start_date} → {a.end_date or 'ACTIVE'}[/]"),
             Label(f"[bold #ffffff]ACTUAL SPEND:[/] [bold #ffffff]${a.impact.total_actual_spend:,.2f}[/]"),
             Label(f"[bold #ffffff]EXPECTED SPEND:[/] [#a0a8b6]${a.impact.total_expected_spend:,.2f}[/]"),
-            Label(f"[bold #ffffff]VARIANCE:[/] [bold #ff5252]{a.variance_percentage:.1f}%[/]"),
+            Label(f"[bold #e6f4f8]VARIANCE:[/] [bold #ff6b6b]{a.variance_percentage:.1f}%[/]"),
             Label(f"[bold #ffffff]ROOT CAUSES:[/] [#a0a8b6]{root_cause_str}[/]"),
         )
 
@@ -75,7 +75,7 @@ class AnomalyPanel(VerticalScroll):
         self.mount(Label(f"[bold]{r.total_anomalies} anomalies detected[/]"))
 
         if r.total_anomalies == 0:
-            self.mount(Label("[#00e676]No anomalies in this period[/]"))
+            self.mount(Label("[#43d17a]No anomalies in this period[/]"))
             return
 
         by_severity = ", ".join(
@@ -94,11 +94,11 @@ class AnomalyPanel(VerticalScroll):
 
         for a in self._anomalies[:50]:
             sev_color = {
-                "low": "#00e676",
-                "medium": "#ffb300",
-                "high": "#ffb300",
-                "critical": "#ff5252",
-            }.get(a.severity.value, "#a0a8b6")
+                "low": "#43d17a",
+                "medium": "#f6b84a",
+                "high": "#f6b84a",
+                "critical": "#ff6b6b",
+            }.get(a.severity.value, "#e6f4f8")
 
             top_root_cause = a.top_root_cause
             top_cause = top_root_cause() if callable(top_root_cause) else top_root_cause or "Unknown"
@@ -106,7 +106,7 @@ class AnomalyPanel(VerticalScroll):
             table.add_row(
                 f"[{sev_color}]{a.severity.value.upper()}[/{sev_color}]",
                 top_cause or "Unknown",
-                f"[#ff5252]{a.variance_percentage:.1f}%[/]",
+                f"[#ff6b6b]{a.variance_percentage:.1f}%[/]",
                 f"${a.impact.total_actual_spend:,.2f}",
                 f"${a.impact.total_expected_spend:,.2f}",
                 key=a.id,
